@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>שומר המדריכים</title>
+  <meta name="description" content="שמירת מדריכים, קישורים ותקצירים מהנייד והדפסה נקייה ל-PDF" />
+  <meta name="theme-color" content="#4f46e5" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="שומר המדריכים" />
+
+  <!-- Embedded SVG App Icon (Data URI) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M156 112h200c17.7 0 32 14.3 32 32v264l-132-66-132 66V144c0-17.7 14.3-32 32-32z' fill='%23ffffff'/%3E%3Cpath d='M206 196h100M206 244h72' stroke='%234f46e5' stroke-width='22' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <link
+    rel="apple-touch-icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M156 112h200c17.7 0 32 14.3 32 32v264l-132-66-132 66V144c0-17.7 14.3-32 32-32z' fill='%23ffffff'/%3E%3Cpath d='M206 196h100M206 244h72' stroke='%234f46e5' stroke-width='22' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <link rel="manifest" id="dynamic-manifest" href="#" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Rubik', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Rubik + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Rubik', 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide scrollbars on horizontal filter strip while keeping smooth touch scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Dedicated Print-to-PDF Styling */
+    #print-sheet {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        margin: 14mm;
+      }
+
+      html,
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-family: 'Rubik', 'Inter', Arial, sans-serif !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #print-sheet {
+        display: block !important;
+        width: 100%;
+        direction: rtl;
+        text-align: right;
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+
+      .print-item {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .print-page-break {
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-indigo-200 selection:text-indigo-950">
+  <!-- Main Mobile-First App Shell -->
+  <div id="app-shell" class="no-print max-w-2xl mx-auto px-3.5 sm:px-5 pt-4 pb-28 space-y-4">
+    <!-- Top App Bar -->
+    <header class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Inline App Brand Badge -->
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="9" y1="12" x2="13" y2="12"></line>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">
+                שומר המדריכים
+              </h1>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 shrink-0">
+                PWA
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">
+              שמירה מהנייד, ארגון והדפסה נקייה ל-PDF
+            </p>
+          </div>
+        </div>
+
+        <!-- Theme Toggle & Counter -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="btn-theme-toggle"
+            aria-label="החלף מצב תצוגה כהה או בהיר"
+            class="w-11 h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition cursor-pointer"
+          >
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="icon-sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="icon-moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Install on Phone Banner (2-second instructions + native prompt when supported) -->
+      <div
+        id="install-banner"
+        class="mt-3.5 rounded-xl bg-gradient-to-l from-indigo-50 to-violet-50 dark:from-indigo-950/60 dark:to-violet-950/50 border border-indigo-200/80 dark:border-indigo-800/70 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+      >
+        <div class="flex items-start gap-2.5">
+          <span class="text-lg leading-none mt-0.5" aria-hidden="true">📲</span>
+          <div class="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+            <span class="font-bold text-indigo-800 dark:text-indigo-300">התקנה ב-2 שניות לנייד:</span>
+            ב-Chrome לחצו על <span class="font-semibold">⋮ (תפריט)</span> ← <span class="font-semibold">הוסף למסך הבית / התקן אפליקציה</span>.
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+          <button
+            type="button"
+            id="btn-native-install"
+            class="hidden min-h-[38px] px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer"
+          >
+            התקן עכשיו
+          </button>
+          <button
+            type="button"
+            id="btn-dismiss-install"
+            class="min-h-[38px] px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
+          >
+            הבנתי
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Utility Strip: Count, Print All PDF, JSON Backup & Restore -->
+      <div class="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+        <div class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200">
+          שמורים: <span id="total-count" class="text-indigo-600 dark:text-indigo-400 font-bold">0</span>
+        </div>
+
+        <button
+          type="button"
+          id="btn-print-all"
+          class="min-h-[40px] px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>הדפס הכל / PDF</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-export-json"
+          class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-medium transition cursor-pointer"
+        >
+          גיבוי JSON
+        </button>
+
+        <label
+          for="json-import-input"
+          class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-medium inline-flex items-center transition cursor-pointer"
+        >
+          שחזור JSON
+        </label>
+        <input type="file" id="json-import-input" accept=".json,application/json" class="hidden" />
+      </div>
+    </header>
+
+    <!-- Non-blocking Feedback Toast / Banner -->
+    <div
+      id="toast-banner"
+      role="status"
+      aria-live="polite"
+      class="hidden rounded-2xl border px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 shadow-sm"
+    >
+      <span id="toast-text"></span>
+      <button type="button" id="btn-close-toast" class="text-xs underline shrink-0 cursor-pointer">
+        סגור
+      </button>
+    </div>
+
+    <!-- Tab Switcher for Mobile One-Thumb Ergonomics -->
+    <nav aria-label="ניווט ראשי" class="grid grid-cols-2 gap-2 bg-slate-200/70 dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <button
+        type="button"
+        id="tab-btn-add"
+        class="min-h-[46px] rounded-xl text-sm font-bold bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+      >
+        <span>+ הוספת מדריך</span>
+      </button>
+      <button
+        type="button"
+        id="tab-btn-library"
+        class="min-h-[46px] rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer flex items-center justify-center gap-2"
+      >
+        <span>הספרייה שלי</span>
+        <span id="tab-badge-count" class="px-2 py-0.5 text-xs rounded-full bg-slate-300/80 dark:bg-slate-700 text-slate-800 dark:text-slate-200">0</span>
+      </button>
+    </nav>
+
+    <!-- VIEW 1: Quick Capture & Editor Form -->
+    <section id="view-add" aria-labelledby="form-heading" class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="form-heading" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+          שמירת מדריך או קישור חדש
+        </h2>
+        <button
+          type="button"
+          id="btn-reset-form"
+          class="min-h-[38px] px-3 py-1 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+        >
+          נקה טופס
+        </button>
+      </div>
+
+      <form id="guide-form" class="space-y-3.5" novalidate>
+        <input type="hidden" id="editing-id" value="" />
+
+        <!-- URL Field + Quick Paste Button -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="input-url" class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              קישור למדריך (URL)
+            </label>
+            <button
+              type="button"
+              id="btn-paste-url"
+              class="min-h-[38px] px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <span>📋 הדבק מהלוח</span>
+            </button>
+          </div>
+          <input
+            type="url"
+            id="input-url"
+            dir="ltr"
+            placeholder="https://practice-ai.co.il/guides/..."
+            class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 text-left text-sm focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+
+        <!-- Title Field -->
+        <div>
+          <label for="input-title" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+            כותרת המדריך <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="input-title"
+            required
+            placeholder="לדוגמה: 98 קודים שעובדים בקלוד"
+            class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+
+        <!-- Category & Tags Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="input-category" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+              קטגוריה
+            </label>
+            <select
+              id="input-category"
+              class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="בינה מלאכותית">בינה מלאכותית</option>
+              <option value="מדריכים טכניים">מדריכים טכניים</option>
+              <option value="פרודוקטיביות">פרודוקטיביות</option>
+              <option value="עסקים ושיווק">עסקים ושיווק</option>
+              <option value="כללי">כללי</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="input-tags" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+              תגיות (מופרדות בפסיק)
+            </label>
+            <input
+              type="text"
+              id="input-tags"
+              placeholder="קלוד, פרומפטים, אוטומציה"
+              class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+
+        <!-- Full Guide Content / Summary + Paste Content Button -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label for="input-content" class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              תוכן המדריך או תקציר
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                id="btn-clean-content"
+                class="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
+              >
+                נקה טקסט
+              </button>
+              <button
+                type="button"
+                id="btn-paste-content"
+                class="min-h-[38px] px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <span>📄 הדבק תוכן מהלוח</span>
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="input-content"
+            rows="6"
+            placeholder="בסביבה סגורה בטלפון? העתיקו את הטקסט מהמסך ולחצו על 'הדבק תוכן מהלוח' כדי לשמור אותו כאן ולייצא ל-PDF נקי..."
+            class="w-full px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm leading-relaxed focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          ></textarea>
+        </div>
+
+        <!-- Favorite Toggle Checkbox -->
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            id="input-favorite"
+            class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"
+          />
+          <span class="text-sm font-medium text-slate-800 dark:text-slate-200">
+            סמן כמועדף לגישה מהירה ⭐
+          </span>
+        </label>
+
+        <!-- Primary Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button
+            type="submit"
+            id="btn-save-guide"
+            class="min-h-[50px] px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+          >
+            שמור מדריך במכשיר
+          </button>
+          <button
+            type="button"
+            id="btn-preview-print-form"
+            class="min-h-[50px] px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-sm font-semibold border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+          >
+            הדפס / שמור כ-PDF עכשיו
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW 2: Saved Guides Library -->
+    <section id="view-library" aria-labelledby="library-heading" class="hidden space-y-3.5">
+      <!-- Search & Filter Card -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="library-heading" class="text-base font-bold text-slate-900 dark:text-white">
+            המדריכים השמורים שלך
+          </h2>
+          <span id="results-indicator" class="text-xs text-slate-500 dark:text-slate-400"></span>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative">
+          <input
+            type="search"
+            id="search-input"
+            placeholder="חיפוש חופשי בכותרת, בתוכן, בתגיות או בקישור..."
+            class="w-full min-h-[46px] pr-10 pl-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+
+        <!-- Category & Favorites Chips -->
+        <div id="filter-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-filter="הכל" class="chip-btn min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shrink-0 cursor-pointer">
+            הכל
+          </button>
+          <button type="button" data-filter="מועדפים" class="chip-btn min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0 cursor-pointer">
+            ⭐ מועדפים
+          </button>
+          <button type="button" data-filter="בינה מלאכותית" class="chip-btn min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0 cursor-pointer">
+            בינה מלאכותית
+          </button>
+          <button type="button" data-filter="מדריכים טכניים" class="chip-btn min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0 cursor-pointer">
+            מדריכים טכניים
+          </button>
+          <button type="button" data-filter="פרודוקטיביות" class="chip-btn min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0 cursor-pointer">
+            פרודוקטיביות
+          </button>
+          <button type="button" data-filter="עסקים ושיווק" class="chip-btn min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0 cursor-pointer">
+            עסקים ושיווק
+          </button>
+          <button type="button" data-filter="כללי" class="chip-btn min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0 cursor-pointer">
+            כללי
+          </button>
+        </div>
+      </div>
+
+      <!-- Guide Cards List -->
+      <div id="guides-container" class="space-y-3"></div>
+    </section>
+  </div>
+
+  <!-- Reader Modal for Full Guide Inspection & Single PDF Export -->
+  <div
+    id="reader-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reader-modal-title"
+    class="no-print hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+  >
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full sm:max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span id="reader-category" class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 mb-1"></span>
+          <h3 id="reader-modal-title" class="text-lg font-bold text-slate-900 dark:text-white truncate"></h3>
+        </div>
+        <button
+          type="button"
+          id="btn-close-reader"
+          aria-label="סגור חלון קריאה"
+          class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div id="reader-meta" class="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2"></div>
+        <div id="reader-url-box" class="hidden p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs break-all" dir="ltr">
+          <a id="reader-url-link" href="#" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline"></a>
+        </div>
+        <div id="reader-tags" class="flex flex-wrap gap-1.5"></div>
+        <div id="reader-content" class="text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line break-words"></div>
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <button
+          type="button"
+          id="btn-reader-pdf"
+          class="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+        >
+          הדפס / PDF
+        </button>
+        <button
+          type="button"
+          id="btn-reader-copy"
+          class="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          העתק תוכן
+        </button>
+        <button
+          type="button"
+          id="btn-reader-edit"
+          class="col-span-2 sm:col-span-1 min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          ערוך מדריך
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated RTL Print-to-PDF Container (visible only when printing) -->
+  <div id="print-sheet" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'shomer_hamadrichim_v1';
+      const THEME_KEY = 'shomer_hamadrichim_theme_v1';
+      const INSTALL_DISMISSED_KEY = 'shomer_hamadrichim_install_dismissed_v1';
+
+      // Application State
+      let guides = [];
+      let activeTab = 'add';
+      let activeFilter = 'הכל';
+      let searchQuery = '';
+      let activeReaderGuideId = null;
+      let deferredInstallPrompt = null;
+
+      // DOM Elements Cache
+      const el = {
+        metaThemeColor: document.getElementById('meta-theme-color'),
+        btnThemeToggle: document.getElementById('btn-theme-toggle'),
+        iconSun: document.getElementById('icon-sun'),
+        iconMoon: document.getElementById('icon-moon'),
+        installBanner: document.getElementById('install-banner'),
+        btnNativeInstall: document.getElementById('btn-native-install'),
+        btnDismissInstall: document.getElementById('btn-dismiss-install'),
+        totalCount: document.getElementById('total-count'),
+        tabBadgeCount: document.getElementById('tab-badge-count'),
+        btnPrintAll: document.getElementById('btn-print-all'),
+        btnExportJson: document.getElementById('btn-export-json'),
+        jsonImportInput: document.getElementById('json-import-input'),
+        toastBanner: document.getElementById('toast-banner'),
+        toastText: document.getElementById('toast-text'),
+        btnCloseToast: document.getElementById('btn-close-toast'),
+        tabBtnAdd: document.getElementById('tab-btn-add'),
+        tabBtnLibrary: document.getElementById('tab-btn-library'),
+        viewAdd: document.getElementById('view-add'),
+        viewLibrary: document.getElementById('view-library'),
+        formHeading: document.getElementById('form-heading'),
+        guideForm: document.getElementById('guide-form'),
+        editingId: document.getElementById('editing-id'),
+        btnResetForm: document.getElementById('btn-reset-form'),
+        btnPasteUrl: document.getElementById('btn-paste-url'),
+        inputUrl: document.getElementById('input-url'),
+        inputTitle: document.getElementById('input-title'),
+        inputCategory: document.getElementById('input-category'),
+        inputTags: document.getElementById('input-tags'),
+        btnCleanContent: document.getElementById('btn-clean-content'),
+        btnPasteContent: document.getElementById('btn-paste-content'),
+        inputContent: document.getElementById('input-content'),
+        inputFavorite: document.getElementById('input-favorite'),
+        btnSaveGuide: document.getElementById('btn-save-guide'),
+        btnPreviewPrintForm: document.getElementById('btn-preview-print-form'),
+        resultsIndicator: document.getElementById('results-indicator'),
+        searchInput: document.getElementById('search-input'),
+        filterChips: document.getElementById('filter-chips'),
+        guidesContainer: document.getElementById('guides-container'),
+        readerModal: document.getElementById('reader-modal'),
+        readerCategory: document.getElementById('reader-category'),
+        readerModalTitle: document.getElementById('reader-modal-title'),
+        btnCloseReader: document.getElementById('btn-close-reader'),
+        readerMeta: document.getElementById('reader-meta'),
+        readerUrlBox: document.getElementById('reader-url-box'),
+        readerUrlLink: document.getElementById('reader-url-link'),
+        readerTags: document.getElementById('reader-tags'),
+        readerContent: document.getElementById('reader-content'),
+        btnReaderPdf: document.getElementById('btn-reader-pdf'),
+        btnReaderCopy: document.getElementById('btn-reader-copy'),
+        btnReaderEdit: document.getElementById('btn-reader-edit'),
+        printSheet: document.getElementById('print-sheet')
+      };
+
+      /* =========================================================
+         1. Dynamic PWA Manifest & Inline Service Worker Setup
+         ========================================================= */
+      function setupPwaCapabilities() {
+        const iconSvg =
+          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M156 112h200c17.7 0 32 14.3 32 32v264l-132-66-132 66V144c0-17.7 14.3-32 32-32z' fill='%23ffffff'/%3E%3Cpath d='M206 196h100M206 244h72' stroke='%234f46e5' stroke-width='22' stroke-linecap='round'/%3E%3C/svg%3E";
+
+        const startUrl = window.location.href.split('#')[0];
+
+        const manifestObj = {
+          name: 'שומר המדריכים',
+          short_name: 'המדריכים',
+          description: 'אפליקציית PWA לשמירת מדריכים, קישורים ותקצירים מהנייד והדפסה נקייה ל-PDF',
+          lang: 'he',
+          dir: 'rtl',
+          start_url: startUrl,
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#0f172a',
+          theme_color: '#4f46e5',
+          icons: [
+            {
+              src: iconSvg,
+              sizes: '192x192',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            },
+            {
+              src: iconSvg,
+              sizes: '512x512',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            }
+          ],
+          share_target: {
+            action: startUrl,
+            method: 'GET',
+            params: {
+              title: 'title',
+              text: 'text',
+              url: 'url'
+            }
+          }
+        };
+
+        try {
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], {
+            type: 'application/manifest+json'
+          });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          const manifestLink = document.getElementById('dynamic-manifest');
+          if (manifestLink) {
+            manifestLink.setAttribute('href', manifestUrl);
+          }
+        } catch (_err) {
+          // Ignore manifest blob errors in restricted sandboxed previews
+        }
+
+        // Register inline Service Worker via Blob URL when supported over HTTPS / localhost
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'shomer-hamadrichim-cache-v1';
+            self.addEventListener('install', (event) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                fetch(event.request)
+                  .then((response) => {
+                    const copy = response.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                    return response;
+                  })
+                  .catch(() => caches.match(event.request))
+              );
+            });
+          `;
+          try {
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(() => {});
+          } catch (_err) {
+            // Blob Service Worker registration can be blocked on strict origins; fail gracefully
+          }
+        }
+      }
+
+      /* =========================================================
+         2. Theme Management (Light / Dark Mode)
+         ========================================================= */
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        el.iconSun.classList.toggle('hidden', !isDark);
+        el.iconMoon.classList.toggle('hidden', isDark);
+        el.metaThemeColor.setAttribute('content', isDark ? '#0f172a' : '#4f46e5');
+        try {
+          localStorage.setItem(THEME_KEY, theme);
+        } catch (_err) {}
+      }
+
+      function initTheme() {
+        let savedTheme = null;
+        try {
+          savedTheme = localStorage.getItem(THEME_KEY);
+        } catch (_err) {}
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          applyTheme(savedTheme);
+        } else {
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          applyTheme(prefersDark ? 'dark' : 'light');
+        }
+      }
+
+      /* =========================================================
+         3. Toast Feedback & Text Helpers
+         ========================================================= */
+      let toastTimer = null;
+
+      function showToast(message, type) {
+        const palettes = {
+          success: 'bg-emerald-50 dark:bg-emerald-950/80 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200',
+          info: 'bg-indigo-50 dark:bg-indigo-950/80 border-indigo-200 dark:border-indigo-800 text-indigo-900 dark:text-indigo-200',
+          warn: 'bg-amber-50 dark:bg-amber-950/80 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200',
+          error: 'bg-rose-50 dark:bg-rose-950/80 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200'
+        };
+        el.toastBanner.className =
+          'rounded-2xl border px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 shadow-sm ' +
+          (palettes[type] || palettes.info);
+        el.toastText.textContent = message;
+        el.toastBanner.classList.remove('hidden');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toastBanner.classList.add('hidden');
+        }, 4500);
+      }
+
+      function cleanHebrewText(raw) {
+        return String(raw || '')
+          .replace(/\u2014|\u2013/g, ' - ')
+          .replace(/[ \t]+\n/g, '\n')
+          .replace(/\n{3,}/g, '\n\n')
+          .replace(/[ \t]{2,}/g, ' ')
+          .trim();
+      }
+
+      function normalizeUrl(raw) {
+        const trimmed = String(raw || '').trim();
+        if (!trimmed) return '';
+        const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+        try {
+          const parsed = new URL(candidate);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            return parsed.toString();
+          }
+        } catch (_err) {}
+        return trimmed;
+      }
+
+      function extractDomain(urlStr) {
+        if (!urlStr) return '';
+        try {
+          return new URL(urlStr).hostname.replace(/^www\./i, '');
+        } catch (_err) {
+          return '';
+        }
+      }
+
+      function formatHebrewDate(isoStr) {
+        try {
+          return new Date(isoStr).toLocaleDateString('he-IL', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+          });
+        } catch (_err) {
+          return '';
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function copyTextSafe(text) {
+        if (!text) return false;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      async function readClipboardText() {
+        if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+          try {
+            const text = await navigator.clipboard.readText();
+            if (text && text.trim()) return text.trim();
+          } catch (_err) {
+            // Permission denied or iFrame restriction
+          }
+        }
+        return null;
+      }
+
+      /* =========================================================
+         4. URL Share Query Params Intake (?url=...&title=...&text=...)
+         ========================================================= */
+      function ingestUrlQueryParams() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const sharedUrl = params.get('url') || '';
+          const sharedTitle = params.get('title') || '';
+          const sharedText = params.get('text') || '';
+
+          if (!sharedUrl && !sharedTitle && !sharedText) return;
+
+          // Extract embedded URL from shared text if url param wasn't explicitly passed
+          let resolvedUrl = sharedUrl;
+          let resolvedText = sharedText;
+          if (!resolvedUrl && sharedText) {
+            const urlMatch = sharedText.match(/https?:\/\/[^\s]+/i);
+            if (urlMatch) {
+              resolvedUrl = urlMatch[0];
+              resolvedText = sharedText.replace(urlMatch[0], '').trim();
+            }
+          }
+
+          if (resolvedUrl) el.inputUrl.value = normalizeUrl(resolvedUrl);
+          if (sharedTitle) el.inputTitle.value = cleanHebrewText(sharedTitle);
+          if (resolvedText) el.inputContent.value = cleanHebrewText(resolvedText);
+
+          if (!el.inputTitle.value.trim() && resolvedUrl) {
+            el.inputTitle.value = extractDomain(normalizeUrl(resolvedUrl)) || 'מדריך משותף';
+          }
+
+          switchTab('add');
+          showToast('פרטי השיתוף נקלטו אוטומטית! בדוק ושמור למכשיר.', 'info');
+        } catch (_err) {}
+      }
+
+      /* =========================================================
+         5. Storage Persistence (localStorage)
+         ========================================================= */
+      function saveGuidesToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(guides));
+        } catch (_err) {
+          showToast('שגיאה בשמירה לזיכרון המכשיר (בדוק מקום פנוי או מצב גלישה פרטית).', 'error');
+        }
+      }
+
+      function loadGuidesFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            // Seed with 1 helpful example guide on very first run
+            guides = [
+              {
+                id: 'seed-claude-codes',
+                url: 'https://practice-ai.co.il/guides/claude/claude-secret-codes',
+                title: 'קלוד: קודים שבאמת עובדים (מדריך לדוגמה)',
+                category: 'בינה מלאכותית',
+                tags: ['קלוד', 'פרומפטים', 'AI'],
+                content:
+                  'כללי יסוד:\n1. כותבים את הקוד באותיות גדולות באנגלית ללא לוכסן (למשל QUIZME או DASHBOARD).\n2. כותבים קוד, רווח, ואת הבקשה בעברית באותה הודעה.\n3. פותחים שיחה חדשה לכל קוד כדי לשמור על הקשר נקי.',
+                favorite: true,
+                createdAt: new Date().toISOString()
+              }
+            ];
+            saveGuidesToStorage();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          guides = Array.isArray(parsed) ? parsed : [];
+        } catch (_err) {
+          guides = [];
+        }
+      }
+
+      /* =========================================================
+         6. Navigation Tabs & Form Handling
+         ========================================================= */
+      function switchTab(tab) {
+        activeTab = tab;
+        const isAdd = tab === 'add';
+
+        el.viewAdd.classList.toggle('hidden', !isAdd);
+        el.viewLibrary.classList.toggle('hidden', isAdd);
+
+        el.tabBtnAdd.className = isAdd
+          ? 'min-h-[46px] rounded-xl text-sm font-bold bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-xs transition cursor-pointer flex items-center justify-center gap-2'
+          : 'min-h-[46px] rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer flex items-center justify-center gap-2';
+
+        el.tabBtnLibrary.className = !isAdd
+          ? 'min-h-[46px] rounded-xl text-sm font-bold bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-xs transition cursor-pointer flex items-center justify-center gap-2'
+          : 'min-h-[46px] rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer flex items-center justify-center gap-2';
+      }
+
+      function resetForm() {
+        el.guideForm.reset();
+        el.editingId.value = '';
+        el.formHeading.textContent = 'שמירת מדריך או קישור חדש';
+        el.btnSaveGuide.textContent = 'שמור מדריך במכשיר';
+      }
+
+      function startEditGuide(guide) {
+        el.editingId.value = guide.id;
+        el.inputUrl.value = guide.url || '';
+        el.inputTitle.value = guide.title || '';
+        el.inputCategory.value = guide.category || 'בינה מלאכותית';
+        el.inputTags.value = Array.isArray(guide.tags) ? guide.tags.join(', ') : '';
+        el.inputContent.value = guide.content || '';
+        el.inputFavorite.checked = Boolean(guide.favorite);
+
+        el.formHeading.textContent = 'עריכת מדריך שמור';
+        el.btnSaveGuide.textContent = 'עדכן שינויים';
+        closeReaderModal();
+        switchTab('add');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* =========================================================
+         7. Library Rendering, Search & Filters
+         ========================================================= */
+      function getFilteredGuides() {
+        const q = searchQuery.trim().toLowerCase();
+        return guides.filter((g) => {
+          if (activeFilter === 'מועדפים' && !g.favorite) return false;
+          if (activeFilter !== 'הכל' && activeFilter !== 'מועדפים' && g.category !== activeFilter) {
+            return false;
+          }
+          if (!q) return true;
+          const haystack = [
+            g.title || '',
+            g.url || '',
+            g.category || '',
+            g.content || '',
+            Array.isArray(g.tags) ? g.tags.join(' ') : ''
+          ]
+            .join(' ')
+            .toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      function renderLibrary() {
+        el.totalCount.textContent = String(guides.length);
+        el.tabBadgeCount.textContent = String(guides.length);
+
+        const filtered = getFilteredGuides();
+        el.resultsIndicator.textContent =
+          filtered.length === guides.length
+            ? `${filtered.length} מדריכים`
+            : `${filtered.length} מתוך ${guides.length}`;
+
+        el.guidesContainer.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const emptyBox = document.createElement('div');
+          emptyBox.className =
+            'rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-8 text-center space-y-2';
+          const p1 = document.createElement('p');
+          p1.className = 'text-sm font-bold text-slate-800 dark:text-slate-200';
+          p1.textContent = guides.length === 0 ? 'עדיין לא שמרת מדריכים' : 'לא נמצאו מדריכים תואמים';
+          const p2 = document.createElement('p');
+          p2.className = 'text-xs text-slate-500 dark:text-slate-400';
+          p2.textContent =
+            guides.length === 0
+              ? 'עבור ללשונית "+ הוספת מדריך" והדבק קישור או תוכן מהלוח.'
+              : 'נסה לנקות את החיפוש או לעבור לקטגוריית "הכל".';
+          emptyBox.appendChild(p1);
+          emptyBox.appendChild(p2);
+          el.guidesContainer.appendChild(emptyBox);
+          return;
+        }
+
+        filtered.forEach((guide) => {
+          const card = document.createElement('article');
+          card.className =
+            'bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3 transition';
+
+          // Top Row: Category + Date + Favorite Star Button
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-center justify-between gap-2';
+
+          const metaLeft = document.createElement('div');
+          metaLeft.className = 'flex items-center gap-2 flex-wrap';
+
+          const catBadge = document.createElement('span');
+          catBadge.className =
+            'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300';
+          catBadge.textContent = guide.category || 'כללי';
+
+          const dateText = document.createElement('span');
+          dateText.className = 'text-xs text-slate-400';
+          dateText.textContent = formatHebrewDate(guide.createdAt);
+
+          metaLeft.appendChild(catBadge);
+          metaLeft.appendChild(dateText);
+
+          const favBtn = document.createElement('button');
+          favBtn.type = 'button';
+          favBtn.setAttribute('aria-label', guide.favorite ? 'הסר ממועדפים' : 'הוסף למועדפים');
+          favBtn.className =
+            'w-10 h-10 rounded-xl flex items-center justify-center text-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer shrink-0';
+          favBtn.textContent = guide.favorite ? '⭐' : '☆';
+          favBtn.addEventListener('click', () => {
+            guide.favorite = !guide.favorite;
+            saveGuidesToStorage();
+            renderLibrary();
+          });
+
+          topRow.appendChild(metaLeft);
+          topRow.appendChild(favBtn);
+
+          // Title
+          const titleEl = document.createElement('h3');
+          titleEl.className = 'text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug break-words cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400';
+          titleEl.textContent = guide.title;
+          titleEl.addEventListener('click', () => openReaderModal(guide.id));
+
+          card.appendChild(topRow);
+          card.appendChild(titleEl);
+
+          // Domain / URL Pill
+          if (guide.url) {
+            const urlRow = document.createElement('div');
+            urlRow.className = 'text-xs text-slate-500 dark:text-slate-400 truncate';
+            urlRow.dir = 'ltr';
+            urlRow.textContent = guide.url;
+            card.appendChild(urlRow);
+          }
+
+          // Content Preview
+          if (guide.content) {
+            const previewEl = document.createElement('p');
+            previewEl.className =
+              'text-xs sm:text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800 rounded-xl p-3 line-clamp-3 leading-relaxed whitespace-pre-line break-words';
+            previewEl.textContent = guide.content;
+            card.appendChild(previewEl);
+          }
+
+          // Tags
+          if (Array.isArray(guide.tags) && guide.tags.length > 0) {
+            const tagsWrap = document.createElement('div');
+            tagsWrap.className = 'flex flex-wrap gap-1.5';
+            guide.tags.forEach((tag) => {
+              const t = document.createElement('span');
+              t.className =
+                'px-2 py-0.5 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+              t.textContent = '#' + tag;
+              tagsWrap.appendChild(t);
+            });
+            card.appendChild(tagsWrap);
+          }
+
+          // One-Thumb Touch Action Buttons
+          const actionsRow = document.createElement('div');
+          actionsRow.className = 'pt-1 flex flex-wrap items-center gap-2';
+
+          const btnRead = document.createElement('button');
+          btnRead.type = 'button';
+          btnRead.className =
+            'min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-semibold transition cursor-pointer';
+          btnRead.textContent = 'קרא מדריך';
+          btnRead.addEventListener('click', () => openReaderModal(guide.id));
+
+          const btnPdf = document.createElement('button');
+          btnPdf.type = 'button';
+          btnPdf.className =
+            'min-h-[42px] px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition cursor-pointer';
+          btnPdf.textContent = 'PDF / הדפסה';
+          btnPdf.addEventListener('click', () => printGuidesToPdf([guide]));
+
+          actionsRow.appendChild(btnRead);
+          actionsRow.appendChild(btnPdf);
+
+          if (guide.url) {
+            const openLink = document.createElement('a');
+            openLink.href = guide.url;
+            openLink.target = '_blank';
+            openLink.rel = 'noopener noreferrer';
+            openLink.className =
+              'min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-medium inline-flex items-center transition';
+            openLink.textContent = 'פתח לינק';
+            actionsRow.appendChild(openLink);
+          }
+
+          const btnDelete = document.createElement('button');
+          btnDelete.type = 'button';
+          btnDelete.className =
+            'min-h-[42px] px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs font-medium transition cursor-pointer mr-auto';
+          btnDelete.textContent = 'מחק';
+          btnDelete.addEventListener('click', () => {
+            guides = guides.filter((item) => item.id !== guide.id);
+            saveGuidesToStorage();
+            renderLibrary();
+            showToast('המדריך הוסר מהמכשיר.', 'info');
+          });
+
+          actionsRow.appendChild(btnDelete);
+          card.appendChild(actionsRow);
+          el.guidesContainer.appendChild(card);
+        });
+      }
+
+      /* =========================================================
+         8. Reader Modal Logic
+         ========================================================= */
+      function openReaderModal(guideId) {
+        const guide = guides.find((g) => g.id === guideId);
+        if (!guide) return;
+
+        activeReaderGuideId = guide.id;
+        el.readerCategory.textContent = guide.category || 'כללי';
+        el.readerModalTitle.textContent = guide.title;
+        el.readerMeta.textContent = `נשמר בתאריך: ${formatHebrewDate(guide.createdAt)}${guide.favorite ? ' • ⭐ מועדף' : ''}`;
+
+        if (guide.url) {
+          el.readerUrlBox.classList.remove('hidden');
+          el.readerUrlLink.href = guide.url;
+          el.readerUrlLink.textContent = guide.url;
+        } else {
+          el.readerUrlBox.classList.add('hidden');
+        }
+
+        el.readerTags.innerHTML = '';
+        if (Array.isArray(guide.tags)) {
+          guide.tags.forEach((tag) => {
+            const span = document.createElement('span');
+            span.className =
+              'px-2.5 py-0.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+            span.textContent = '#' + tag;
+            el.readerTags.appendChild(span);
+          });
+        }
+
+        el.readerContent.textContent = guide.content || 'אין תוכן טקסטואלי שמור למדריך זה.';
+        el.readerModal.classList.remove('hidden');
+      }
+
+      function closeReaderModal() {
+        el.readerModal.classList.add('hidden');
+        activeReaderGuideId = null;
+      }
+
+      /* =========================================================
+         9. Clean RTL Print-to-PDF Engine (Single or Full List)
+         ========================================================= */
+      function printGuidesToPdf(listToPrint) {
+        if (!Array.isArray(listToPrint) || listToPrint.length === 0) {
+          showToast('אין מדריכים להדפסה כרגע.', 'warn');
+          return;
+        }
+
+        const today = formatHebrewDate(new Date().toISOString());
+        const headerBanner = `
+          <div style="border-bottom: 2px solid #4f46e5; padding-bottom: 10px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 18px; font-weight: 700; color: #111827;">שומר המדריכים</div>
+              <div style="font-size: 12px; color: #4b5563;">ייצוא מסמך נקי לקריאה ושמירה כ-PDF</div>
+            </div>
+            <div style="font-size: 12px; color: #4b5563;">תאריך הפקה: ${escapeHtml(today)}</div>
+          </div>
+        `;
+
+        const sections = listToPrint
+          .map((g, index) => {
+            const tagsLine =
+              Array.isArray(g.tags) && g.tags.length > 0
+                ? `<div style="font-size: 11px; color: #4f46e5; margin-bottom: 8px;">תגיות: ${escapeHtml(g.tags.join(', '))}</div>`
+                : '';
+
+            const urlLine = g.url
+              ? `<div style="font-size: 11px; color: #374151; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; margin-bottom: 12px; direction: ltr; text-align: left; word-break: break-all;">${escapeHtml(g.url)}</div>`
+              : '';
+
+            const paragraphs = (g.content || 'מדריך שמור ללא טקסט נוסף.')
+              .split(/\n+/)
+              .map(
+                (line) =>
+                  `<p style="font-size: 13.5px; line-height: 1.75; color: #1f2937; margin: 0 0 10px 0;">${escapeHtml(line)}</p>`
+              )
+              .join('');
+
+            const isNotLast = index < listToPrint.length - 1;
+            return `
+              <article class="print-item ${isNotLast ? 'print-page-break' : ''}" style="margin-bottom: 22px;">
+                <div style="font-size: 11px; color: #6b7280; margin-bottom: 4px;">
+                  קטגוריה: ${escapeHtml(g.category || 'כללי')} • נשמר: ${escapeHtml(formatHebrewDate(g.createdAt))}
+                </div>
+                <h1 style="font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 8px 0;">
+                  ${escapeHtml(g.title)}
+                </h1>
+                ${tagsLine}
+                ${urlLine}
+                <div>${paragraphs}</div>
+              </article>
+            `;
+          })
+          .join('');
+
+        el.printSheet.innerHTML = headerBanner + sections;
+        window.print();
+      }
+
+      /* =========================================================
+         10. JSON Backup & Restore
+         ========================================================= */
+      function exportBackupJson() {
+        try {
+          const dataStr = JSON.stringify(guides, null, 2);
+          const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = `shomer-hamadrichim-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+          showToast('קובץ הגיבוי JSON ירד למכשיר.', 'success');
+        } catch (_err) {
+          showToast('לא ניתן היה לייצא קובץ גיבוי.', 'error');
+        }
+      }
+
+      function handleJsonRestore(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!Array.isArray(parsed)) {
+              throw new Error('Invalid format');
+            }
+            let importedCount = 0;
+            parsed.forEach((item) => {
+              if (!item || !item.title) return;
+              const duplicate = guides.some(
+                (existing) => existing.id === item.id || (item.url && existing.url === item.url && existing.title === item.title)
+              );
+              if (!duplicate) {
+                guides.unshift({
+                  id: item.id || String(Date.now() + Math.random()),
+                  url: item.url ? normalizeUrl(item.url) : '',
+                  title: cleanHebrewText(item.title),
+                  category: item.category || 'כללי',
+                  tags: Array.isArray(item.tags) ? item.tags : [],
+                  content: cleanHebrewText(item.content || ''),
+                  favorite: Boolean(item.favorite),
+                  createdAt: item.createdAt || new Date().toISOString()
+                });
+                importedCount += 1;
+              }
+            });
+            saveGuidesToStorage();
+            renderLibrary();
+            switchTab('library');
+            showToast(`שוחזרו בהצלחה ${importedCount} מדריכים מהגיבוי.`, 'success');
+          } catch (_err) {
+            showToast('קובץ הגיבוי אינו תקין. נא לבחור קובץ JSON שיוצא מהאפליקציה.', 'error');
+          } finally {
+            event.target.value = '';
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      /* =========================================================
+         11. Event Bindings
+         ========================================================= */
+      el.btnThemeToggle.addEventListener('click', () => {
+        const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(nextTheme);
+      });
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        el.btnNativeInstall.classList.remove('hidden');
+        el.installBanner.classList.remove('hidden');
+      });
+
+      el.btnNativeInstall.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          await deferredInstallPrompt.userChoice;
+        } catch (_err) {}
+        deferredInstallPrompt = null;
+        el.btnNativeInstall.classList.add('hidden');
+      });
+
+      el.btnDismissInstall.addEventListener('click', () => {
+        el.installBanner.classList.add('hidden');
+        try {
+          localStorage.setItem(INSTALL_DISMISSED_KEY, '1');
+        } catch (_err) {}
+      });
+
+      el.btnCloseToast.addEventListener('click', () => {
+        el.toastBanner.classList.add('hidden');
+      });
+
+      el.tabBtnAdd.addEventListener('click', () => switchTab('add'));
+      el.tabBtnLibrary.addEventListener('click', () => {
+        renderLibrary();
+        switchTab('library');
+      });
+
+      el.btnResetForm.addEventListener('click', () => {
+        resetForm();
+        showToast('הטופס נוקה.', 'info');
+      });
+
+      el.btnPasteUrl.addEventListener('click', async () => {
+        const clip = await readClipboardText();
+        if (clip) {
+          el.inputUrl.value = normalizeUrl(clip);
+          if (!el.inputTitle.value.trim()) {
+            const domain = extractDomain(el.inputUrl.value);
+            if (domain) el.inputTitle.value = domain;
+          }
+          showToast('הקישור הודבק מהלוח!', 'success');
+        } else {
+          el.inputUrl.focus();
+          showToast('לחץ לחיצה ארוכה בשדה הקישור ובחר "הדבק" (הדפדפן חסם גישה אוטומטית ללוח).', 'warn');
+        }
+      });
+
+      el.btnPasteContent.addEventListener('click', async () => {
+        const clip = await readClipboardText();
+        if (clip) {
+          el.inputContent.value = cleanHebrewText(clip);
+          showToast('תוכן המדריך הודבק מהלוח ונוקה!', 'success');
+        } else {
+          el.inputContent.focus();
+          showToast('לחץ לחיצה ארוכה בתיבת התוכן ובחר "הדבק".', 'warn');
+        }
+      });
+
+      el.btnCleanContent.addEventListener('click', () => {
+        el.inputContent.value = cleanHebrewText(el.inputContent.value);
+        showToast('הטקסט נוקה וסודר.', 'success');
+      });
+
+      el.guideForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawTitle = cleanHebrewText(el.inputTitle.value);
+        const normalizedUrl = normalizeUrl(el.inputUrl.value);
+        const title = rawTitle || extractDomain(normalizedUrl);
+
+        if (!title) {
+          showToast('נא להזין כותרת או קישור למדריך.', 'error');
+          el.inputTitle.focus();
+          return;
+        }
+
+        const tags = (el.inputTags.value || '')
+          .split(',')
+          .map((t) => cleanHebrewText(t))
+          .filter(Boolean);
+
+        const content = cleanHebrewText(el.inputContent.value);
+        const category = el.inputCategory.value || 'בינה מלאכותית';
+        const favorite = el.inputFavorite.checked;
+        const editId = el.editingId.value;
+
+        if (editId) {
+          const idx = guides.findIndex((g) => g.id === editId);
+          if (idx !== -1) {
+            guides[idx] = {
+              ...guides[idx],
+              url: normalizedUrl,
+              title,
+              category,
+              tags,
+              content,
+              favorite
+            };
+          }
+          showToast('המדריך עודכן בהצלחה!', 'success');
+        } else {
+          guides.unshift({
+            id: 'guide-' + Date.now(),
+            url: normalizedUrl,
+            title,
+            category,
+            tags,
+            content,
+            favorite,
+            createdAt: new Date().toISOString()
+          });
+          showToast('המדריך נשמר במכשיר!', 'success');
+        }
+
+        saveGuidesToStorage();
+        resetForm();
+        renderLibrary();
+        switchTab('library');
+      });
+
+      el.btnPreviewPrintForm.addEventListener('click', () => {
+        const tempGuide = {
+          id: 'preview',
+          url: normalizeUrl(el.inputUrl.value),
+          title: cleanHebrewText(el.inputTitle.value) || extractDomain(normalizeUrl(el.inputUrl.value)) || 'מדריך להדפסה',
+          category: el.inputCategory.value || 'כללי',
+          tags: (el.inputTags.value || '')
+            .split(',')
+            .map((t) => cleanHebrewText(t))
+            .filter(Boolean),
+          content: cleanHebrewText(el.inputContent.value),
+          favorite: el.inputFavorite.checked,
+          createdAt: new Date().toISOString()
+        };
+        printGuidesToPdf([tempGuide]);
+      });
+
+      el.searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value || '';
+        renderLibrary();
+      });
+
+      el.filterChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip-btn');
+        if (!btn) return;
+        activeFilter = btn.getAttribute('data-filter') || 'הכל';
+
+        el.filterChips.querySelectorAll('.chip-btn').forEach((chip) => {
+          const selected = chip === btn;
+          chip.className = selected
+            ? 'chip-btn min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shrink-0 cursor-pointer'
+            : 'chip-btn min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0 cursor-pointer';
+        });
+
+        renderLibrary();
+      });
+
+      el.btnPrintAll.addEventListener('click', () => {
+        const list = getFilteredGuides();
+        printGuidesToPdf(list);
+      });
+
+      el.btnExportJson.addEventListener('click', exportBackupJson);
+      el.jsonImportInput.addEventListener('change', handleJsonRestore);
+
+      // Reader Modal Events
+      el.btnCloseReader.addEventListener('click', closeReaderModal);
+      el.readerModal.addEventListener('click', (e) => {
+        if (e.target === el.readerModal) closeReaderModal();
+      });
+
+      el.btnReaderPdf.addEventListener('click', () => {
+        const g = guides.find((item) => item.id === activeReaderGuideId);
+        if (g) printGuidesToPdf([g]);
+      });
+
+      el.btnReaderCopy.addEventListener('click', () => {
+        const g = guides.find((item) => item.id === activeReaderGuideId);
+        if (!g) return;
+        const fullText = [g.title, g.url, g.content].filter(Boolean).join('\n\n');
+        const ok = copyTextSafe(fullText);
+        showToast(ok ? 'תוכן המדריך הועתק ללוח!' : 'לא ניתן להעתיק אוטומטית.', ok ? 'success' : 'warn');
+      });
+
+      el.btnReaderEdit.addEventListener('click', () => {
+        const g = guides.find((item) => item.id === activeReaderGuideId);
+        if (g) startEditGuide(g);
+      });
+
+      /* =========================================================
+         12. Boot Sequence
+         ========================================================= */
+      initTheme();
+      setupPwaCapabilities();
+      loadGuidesFromStorage();
+      renderLibrary();
+      ingestUrlQueryParams();
+
+      try {
+        if (localStorage.getItem(INSTALL_DISMISSED_KEY) === '1') {
+          el.installBanner.classList.add('hidden');
+        }
+      } catch (_err) {}
+    })();
+  </script>
+</body>
+</html>
